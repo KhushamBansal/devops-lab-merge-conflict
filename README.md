@@ -6,7 +6,7 @@ pushing, pulling, merging, and resolving a merge conflict.
 
 ## Features
 
-Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `^` (power)
+Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `^` (power), `%` (modulo)
 
 - Works in one-shot mode or in an interactive prompt
 - Integer results are printed without a trailing `.0`
