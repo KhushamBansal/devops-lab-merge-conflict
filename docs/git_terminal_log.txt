@@ -1,0 +1,441 @@
+
+===== Step 1 - git init, first commit, connect GitHub remote, push =====
+khushambansal@macbook devops-lab-merge-conflict $ git init
+Initialized empty Git repository in /Users/khushambansal/random/devops lab/Q1_Git_Merge_Conflict/devops-lab-merge-conflict/.git/
+khushambansal@macbook devops-lab-merge-conflict (main) $ git add .
+khushambansal@macbook devops-lab-merge-conflict (main) $ git status
+On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached <file>..." to unstage)
+	new file:   .gitignore
+	new file:   README.md
+	new file:   calculator.py
+	new file:   tests/test_basic.py
+
+khushambansal@macbook devops-lab-merge-conflict (main) $ git commit -m "Initial commit: basic calculator with add, subtract, multiply, divide"
+[main (root-commit) 29b09c0] Initial commit: basic calculator with add, subtract, multiply, divide
+ 4 files changed, 119 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 calculator.py
+ create mode 100644 tests/test_basic.py
+khushambansal@macbook devops-lab-merge-conflict (main) $ git branch -M main
+khushambansal@macbook devops-lab-merge-conflict (main) $ gh repo create devops-lab-merge-conflict --public --description "UCS745 DevOps lab: Git branching, merging and an intentional merge conflict"
+https://github.com/KhushamBansal/devops-lab-merge-conflict
+khushambansal@macbook devops-lab-merge-conflict (main) $ git remote add origin git@github.com:KhushamBansal/devops-lab-merge-conflict.git
+khushambansal@macbook devops-lab-merge-conflict (main) $ git remote -v
+origin	git@github.com:KhushamBansal/devops-lab-merge-conflict.git (fetch)
+origin	git@github.com:KhushamBansal/devops-lab-merge-conflict.git (push)
+khushambansal@macbook devops-lab-merge-conflict (main) $ git push -u origin main
+branch 'main' set up to track 'origin/main'.
+To github.com:KhushamBansal/devops-lab-merge-conflict.git
+ * [new branch]      main -> main
+khushambansal@macbook devops-lab-merge-conflict (main) $ git log --oneline
+29b09c0 Initial commit: basic calculator with add, subtract, multiply, divide
+
+===== Step 2 - branch feature/power: add the ^ (power) operator =====
+khushambansal@macbook devops-lab-merge-conflict (main) $ git switch -c feature/power
+Switched to a new branch 'feature/power'
+# edited calculator.py and README.md, created tests/test_power.py in the editor
+khushambansal@macbook devops-lab-merge-conflict (feature/power) $ git status --short
+ M README.md
+ M calculator.py
+?? tests/test_power.py
+khushambansal@macbook devops-lab-merge-conflict (feature/power) $ git diff
+diff --git a/README.md b/README.md
+index 22ad46d..d6546fa 100644
+--- a/README.md
++++ b/README.md
+@@ -6,7 +6,7 @@ pushing, pulling, merging, and resolving a merge conflict.
+ 
+ ## Features
+ 
+-Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide)
++Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `^` (power)
+ 
+ - Works in one-shot mode or in an interactive prompt
+ - Integer results are printed without a trailing `.0`
+diff --git a/calculator.py b/calculator.py
+index 9d2b528..21eff23 100644
+--- a/calculator.py
++++ b/calculator.py
+@@ -25,7 +25,11 @@ def divide(a, b):
+     return a / b
+ 
+ 
+-OPERATIONS = {"+": add, "-": subtract, "*": multiply, "/": divide}
++def power(a, b):
++    return a ** b
++
++
++OPERATIONS = {"+": add, "-": subtract, "*": multiply, "/": divide, "^": power}
+ 
+ 
+ def calculate(a, op, b):
+khushambansal@macbook devops-lab-merge-conflict (feature/power) $ python3 -m unittest discover -s tests
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.000s
+
+OK
+khushambansal@macbook devops-lab-merge-conflict (feature/power) $ git add calculator.py README.md tests/test_power.py
+khushambansal@macbook devops-lab-merge-conflict (feature/power) $ git commit -m "Add power (^) operation with tests"
+[feature/power 99b3215] Add power (^) operation with tests
+ 3 files changed, 28 insertions(+), 2 deletions(-)
+ create mode 100644 tests/test_power.py
+khushambansal@macbook devops-lab-merge-conflict (feature/power) $ git push -u origin feature/power
+branch 'feature/power' set up to track 'origin/feature/power'.
+remote: 
+remote: Create a pull request for 'feature/power' on GitHub by visiting:        
+remote:      https://github.com/KhushamBansal/devops-lab-merge-conflict/pull/new/feature/power        
+remote: 
+To github.com:KhushamBansal/devops-lab-merge-conflict.git
+ * [new branch]      feature/power -> feature/power
+
+===== Step 3 - branch feature/modulo (created from the same main commit) =====
+khushambansal@macbook devops-lab-merge-conflict (feature/power) $ git switch main
+Your branch is up to date with 'origin/main'.
+Switched to branch 'main'
+khushambansal@macbook devops-lab-merge-conflict (main) $ git switch -c feature/modulo
+Switched to a new branch 'feature/modulo'
+# edited the SAME lines of calculator.py and README.md, created tests/test_modulo.py
+khushambansal@macbook devops-lab-merge-conflict (feature/modulo) $ git diff
+diff --git a/README.md b/README.md
+index 22ad46d..289f95d 100644
+--- a/README.md
++++ b/README.md
+@@ -6,7 +6,7 @@ pushing, pulling, merging, and resolving a merge conflict.
+ 
+ ## Features
+ 
+-Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide)
++Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `%` (modulo)
+ 
+ - Works in one-shot mode or in an interactive prompt
+ - Integer results are printed without a trailing `.0`
+diff --git a/calculator.py b/calculator.py
+index 9d2b528..4a90d6a 100644
+--- a/calculator.py
++++ b/calculator.py
+@@ -25,7 +25,13 @@ def divide(a, b):
+     return a / b
+ 
+ 
+-OPERATIONS = {"+": add, "-": subtract, "*": multiply, "/": divide}
++def modulo(a, b):
++    if b == 0:
++        raise ValueError("Cannot take modulo by zero")
++    return a % b
++
++
++OPERATIONS = {"+": add, "-": subtract, "*": multiply, "/": divide, "%": modulo}
+ 
+ 
+ def calculate(a, op, b):
+khushambansal@macbook devops-lab-merge-conflict (feature/modulo) $ python3 -m unittest discover -s tests
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.000s
+
+OK
+khushambansal@macbook devops-lab-merge-conflict (feature/modulo) $ git add calculator.py README.md tests/test_modulo.py
+khushambansal@macbook devops-lab-merge-conflict (feature/modulo) $ git commit -m "Add modulo (%) operation with tests"
+[feature/modulo 0e20216] Add modulo (%) operation with tests
+ 3 files changed, 31 insertions(+), 2 deletions(-)
+ create mode 100644 tests/test_modulo.py
+khushambansal@macbook devops-lab-merge-conflict (feature/modulo) $ git push -u origin feature/modulo
+branch 'feature/modulo' set up to track 'origin/feature/modulo'.
+remote: 
+remote: Create a pull request for 'feature/modulo' on GitHub by visiting:        
+remote:      https://github.com/KhushamBansal/devops-lab-merge-conflict/pull/new/feature/modulo        
+remote: 
+To github.com:KhushamBansal/devops-lab-merge-conflict.git
+ * [new branch]      feature/modulo -> feature/modulo
+khushambansal@macbook devops-lab-merge-conflict (feature/modulo) $ git log --oneline --graph --all
+* 0e20216 Add modulo (%) operation with tests
+| * 99b3215 Add power (^) operation with tests
+|/  
+* 29b09c0 Initial commit: basic calculator with add, subtract, multiply, divide
+
+===== Step 4 - merge feature/power into main first (clean merge) and push =====
+khushambansal@macbook devops-lab-merge-conflict (feature/modulo) $ git switch main
+Your branch is up to date with 'origin/main'.
+Switched to branch 'main'
+khushambansal@macbook devops-lab-merge-conflict (main) $ git merge --no-ff feature/power -m "Merge branch 'feature/power' into main"
+Merge made by the 'ort' strategy.
+ README.md           |  2 +-
+ calculator.py       |  6 +++++-
+ tests/test_power.py | 22 ++++++++++++++++++++++
+ 3 files changed, 28 insertions(+), 2 deletions(-)
+ create mode 100644 tests/test_power.py
+khushambansal@macbook devops-lab-merge-conflict (main) $ python3 -m unittest discover -s tests
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.000s
+
+OK
+khushambansal@macbook devops-lab-merge-conflict (main) $ git push origin main
+To github.com:KhushamBansal/devops-lab-merge-conflict.git
+   29b09c0..3287c5f  main -> main
+khushambansal@macbook devops-lab-merge-conflict (main) $ git log --oneline --graph --all
+*   3287c5f Merge branch 'feature/power' into main
+|\  
+| * 99b3215 Add power (^) operation with tests
+|/  
+| * 0e20216 Add modulo (%) operation with tests
+|/  
+* 29b09c0 Initial commit: basic calculator with add, subtract, multiply, divide
+
+===== Step 5a - a second clone (another machine) adds a CI workflow and pushes =====
+khushambansal@macbook second-machine $ git clone git@github.com:KhushamBansal/devops-lab-merge-conflict.git
+Cloning into 'devops-lab-merge-conflict'...
+khushambansal@macbook second-machine $ cd devops-lab-merge-conflict
+# created .github/workflows/tests.yml (GitHub Actions: run unit tests on every push)
+khushambansal@macbook devops-lab-merge-conflict (main) $ git add .github/workflows/tests.yml
+khushambansal@macbook devops-lab-merge-conflict (main) $ git commit -m "Add GitHub Actions workflow to run unit tests"
+[main 582c7db] Add GitHub Actions workflow to run unit tests
+ 1 file changed, 16 insertions(+)
+ create mode 100644 .github/workflows/tests.yml
+khushambansal@macbook devops-lab-merge-conflict (main) $ git push origin main
+To github.com:KhushamBansal/devops-lab-merge-conflict.git
+   3287c5f..582c7db  main -> main
+
+===== Step 5b - back on the first machine: git pull brings the new commit down =====
+khushambansal@macbook devops-lab-merge-conflict (main) $ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+khushambansal@macbook devops-lab-merge-conflict (main) $ git pull origin main
+Updating 3287c5f..582c7db
+Fast-forward
+ .github/workflows/tests.yml | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+ create mode 100644 .github/workflows/tests.yml
+From github.com:KhushamBansal/devops-lab-merge-conflict
+ * branch            main       -> FETCH_HEAD
+   3287c5f..582c7db  main       -> origin/main
+khushambansal@macbook devops-lab-merge-conflict (main) $ git log --oneline --graph -5
+* 582c7db Add GitHub Actions workflow to run unit tests
+*   3287c5f Merge branch 'feature/power' into main
+|\  
+| * 99b3215 Add power (^) operation with tests
+|/  
+* 29b09c0 Initial commit: basic calculator with add, subtract, multiply, divide
+
+===== Step 6 - merge feature/modulo into main -> MERGE CONFLICT =====
+khushambansal@macbook devops-lab-merge-conflict (main) $ git branch -a
+  feature/modulo
+  feature/power
+* main
+  remotes/origin/feature/modulo
+  remotes/origin/feature/power
+  remotes/origin/main
+khushambansal@macbook devops-lab-merge-conflict (main) $ git merge feature/modulo
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Auto-merging calculator.py
+CONFLICT (content): Merge conflict in calculator.py
+Automatic merge failed; fix conflicts and then commit the result.
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Changes to be committed:
+	new file:   tests/test_modulo.py
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   README.md
+	both modified:   calculator.py
+
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ git diff --name-only --diff-filter=U
+README.md
+calculator.py
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ git log --merge --oneline
+0e20216 Add modulo (%) operation with tests
+99b3215 Add power (^) operation with tests
+
+===== Step 7 - inspecting the conflict with git diff and the conflict markers =====
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ git diff
+diff --cc README.md
+index d6546fa,289f95d..0000000
+--- a/README.md
++++ b/README.md
+@@@ -6,7 -6,7 +6,11 @@@ pushing, pulling, merging, and resolvin
+  
+  ## Features
+  
+++<<<<<<< HEAD
+ +Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `^` (power)
+++=======
++ Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `%` (modulo)
+++>>>>>>> feature/modulo
+  
+  - Works in one-shot mode or in an interactive prompt
+  - Integer results are printed without a trailing `.0`
+diff --cc calculator.py
+index 21eff23,4a90d6a..0000000
+--- a/calculator.py
++++ b/calculator.py
+@@@ -25,11 -25,13 +25,21 @@@ def divide(a, b)
+      return a / b
+  
+  
+++<<<<<<< HEAD
+ +def power(a, b):
+ +    return a ** b
+ +
+ +
+ +OPERATIONS = {"+": add, "-": subtract, "*": multiply, "/": divide, "^": power}
+++=======
++ def modulo(a, b):
++     if b == 0:
++         raise ValueError("Cannot take modulo by zero")
++     return a % b
++ 
++ 
++ OPERATIONS = {"+": add, "-": subtract, "*": multiply, "/": divide, "%": modulo}
+++>>>>>>> feature/modulo
+  
+  
+  def calculate(a, op, b):
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ cat -n calculator.py | sed -n '27,43p'
+    27	
+    28	<<<<<<< HEAD
+    29	def power(a, b):
+    30	    return a ** b
+    31	
+    32	
+    33	OPERATIONS = {"+": add, "-": subtract, "*": multiply, "/": divide, "^": power}
+    34	=======
+    35	def modulo(a, b):
+    36	    if b == 0:
+    37	        raise ValueError("Cannot take modulo by zero")
+    38	    return a % b
+    39	
+    40	
+    41	OPERATIONS = {"+": add, "-": subtract, "*": multiply, "/": divide, "%": modulo}
+    42	>>>>>>> feature/modulo
+    43	
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ grep -n -A4 '<<<<<<<' README.md
+9:<<<<<<< HEAD
+10-Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `^` (power)
+11-=======
+12-Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `%` (modulo)
+13->>>>>>> feature/modulo
+
+===== Step 8 - resolving the conflict manually and completing the merge =====
+# resolved by hand in the editor: kept BOTH power (^) and modulo (%) and deleted the <<<<<<< ======= >>>>>>> markers
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ grep -rnE '^(<<<<<<<|=======|>>>>>>>)' calculator.py README.md || echo 'No conflict markers left'
+No conflict markers left
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ git diff
+diff --cc README.md
+index d6546fa,289f95d..0000000
+--- a/README.md
++++ b/README.md
+@@@ -6,7 -6,7 +6,7 @@@ pushing, pulling, merging, and resolvin
+  
+  ## Features
+  
+- Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `^` (power)
+ -Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `%` (modulo)
+++Supported operations: `+` (add), `-` (subtract), `*` (multiply), `/` (divide), `^` (power), `%` (modulo)
+  
+  - Works in one-shot mode or in an interactive prompt
+  - Integer results are printed without a trailing `.0`
+diff --cc calculator.py
+index 21eff23,4a90d6a..0000000
+--- a/calculator.py
++++ b/calculator.py
+@@@ -25,11 -25,13 +25,17 @@@ def divide(a, b)
+      return a / b
+  
+  
+ +def power(a, b):
+ +    return a ** b
+ +
+ +
+- OPERATIONS = {"+": add, "-": subtract, "*": multiply, "/": divide, "^": power}
++ def modulo(a, b):
++     if b == 0:
++         raise ValueError("Cannot take modulo by zero")
++     return a % b
++ 
++ 
+ -OPERATIONS = {"+": add, "-": subtract, "*": multiply, "/": divide, "%": modulo}
+++OPERATIONS = {"+": add, "-": subtract, "*": multiply, "/": divide, "^": power, "%": modulo}
+  
+  
+  def calculate(a, op, b):
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ python3 -m unittest discover -s tests
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.000s
+
+OK
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ git add calculator.py README.md
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+All conflicts fixed but you are still merging.
+  (use "git commit" to conclude merge)
+
+Changes to be committed:
+	modified:   README.md
+	modified:   calculator.py
+	new file:   tests/test_modulo.py
+
+khushambansal@macbook devops-lab-merge-conflict (main|MERGING) $ git commit --no-edit
+[main 862f8bd] Merge branch 'feature/modulo'
+
+===== Step 9 - final merged code: history, run, test, push =====
+khushambansal@macbook devops-lab-merge-conflict (main) $ git log --oneline --graph --all
+*   862f8bd Merge branch 'feature/modulo'
+|\  
+| * 0e20216 Add modulo (%) operation with tests
+* | 582c7db Add GitHub Actions workflow to run unit tests
+* |   3287c5f Merge branch 'feature/power' into main
+|\ \  
+| |/  
+|/|   
+| * 99b3215 Add power (^) operation with tests
+|/  
+* 29b09c0 Initial commit: basic calculator with add, subtract, multiply, divide
+khushambansal@macbook devops-lab-merge-conflict (main) $ python3 -m unittest discover -s tests -v
+test_add (test_basic.BasicOperationsTest) ... ok
+test_divide (test_basic.BasicOperationsTest) ... ok
+test_divide_by_zero (test_basic.BasicOperationsTest) ... ok
+test_multiply (test_basic.BasicOperationsTest) ... ok
+test_subtract (test_basic.BasicOperationsTest) ... ok
+test_unknown_operator (test_basic.BasicOperationsTest) ... ok
+test_modulo (test_modulo.ModuloTest) ... ok
+test_modulo_by_zero (test_modulo.ModuloTest) ... ok
+test_modulo_exact (test_modulo.ModuloTest) ... ok
+test_negative_exponent (test_power.PowerTest) ... ok
+test_power (test_power.PowerTest) ... ok
+test_power_zero_exponent (test_power.PowerTest) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.000s
+
+OK
+khushambansal@macbook devops-lab-merge-conflict (main) $ python3 calculator.py 2 ^ 10 && python3 calculator.py 17 % 5
+1024
+2
+khushambansal@macbook devops-lab-merge-conflict (main) $ git push origin main
+To github.com:KhushamBansal/devops-lab-merge-conflict.git
+   582c7db..862f8bd  main -> main
+khushambansal@macbook devops-lab-merge-conflict (main) $ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
